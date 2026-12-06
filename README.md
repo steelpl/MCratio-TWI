@@ -251,4 +251,7 @@ included in this repository (GPL-3.0, installed separately); please also cite:
 ## Licence
 
 MIT License. See [LICENSE](LICENSE).
-Third-party files in `third_party/` keep their original licences.
+Third-party files in `third_party/` (copies also in `legacy/`) keep their
+original BSD licences: `variogramfit.m` (Wolfgang Schwanghart, File Exchange
+#25948, `third_party/LICENSE_variogramfit.txt`) and `mi.m`, `hist2.m`
+(Jose Delpiano, File Exchange #13289, `third_party/LICENSE_mi_hist2.txt`).
