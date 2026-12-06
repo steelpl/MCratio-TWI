@@ -10,9 +10,10 @@ function [N_est, a_est] = mct_snr_est(ExxT, Ey2, iters, lambda)
 %   bit-identical. Note: with a fixed step the iteration oscillates rather
 %   than converges, so the output is sensitive to round-off (see README).
 %
-%   Reference: Kim, S., Sharma, A., Liu, Y. Y., and Young, S. I. (2021).
+%   Reference: Kim, S., Sharma, A., Liu, Y. Y., and Young, S. I. (2022).
 %   Rethinking satellite data merging: from averaging to SNR optimization.
-%   IEEE Trans. Geosci. Remote Sens. (canonical code: steelpl/SNR-opt-MR)
+%   IEEE Trans. Geosci. Remote Sens., 60, 1-15, doi:10.1109/TGRS.2021.3107028
+%   (canonical code: steelpl/SNR-opt-MR)
 
 if nargin < 3 || isempty(iters), iters = 5000; end
 if nargin < 4 || isempty(lambda), lambda = 0.01; end

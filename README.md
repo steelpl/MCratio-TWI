@@ -5,7 +5,7 @@ MC ratio flood signal described in
 
 > Kim, S., & Sharma, A. (2019). The role of floodplain topography in deriving
 > basin discharge using passive microwave remote sensing. *Water Resources
-> Research*, 55(2), 1707-1716.
+> Research*, 55(2), 1707-1716. https://doi.org/10.1029/2018WR023627
 
 The seven `extract_MC_ratio_*.m` scripts used for the paper and for later
 work (Hae Na Yoon's SRM inputs, the SNRopt merging test, the TC baseline) are
@@ -208,6 +208,36 @@ reproducible.
 
 `Old_script/` and `Old_trials/` (about 100 superseded versions of the
 calibration and stream-network scripts) and the `Manuscript/` folder.
+
+## Citation
+
+If you use this code, please cite the original paper:
+
+> Kim, S., & Sharma, A. (2019). The role of floodplain topography in deriving
+> basin discharge using passive microwave remote sensing. *Water Resources
+> Research*, 55(2), 1707-1716. https://doi.org/10.1029/2018WR023627
+
+```bibtex
+@article{Kim2019WRR,
+  author  = {Kim, Seokhyeon and Sharma, Ashish},
+  title   = {The role of floodplain topography in deriving basin discharge
+             using passive microwave remote sensing},
+  journal = {Water Resources Research},
+  year    = {2019},
+  volume  = {55},
+  number  = {2},
+  pages   = {1707--1716},
+  doi     = {10.1029/2018WR023627}
+}
+```
+
+When the SNRopt merging option (`cfg.merge = 'snropt'`) is used, please
+also cite:
+
+> Kim, S., Sharma, A., Liu, Y. Y., & Young, S. I. (2022). Rethinking
+> satellite data merging: From averaging to SNR optimization. *IEEE
+> Transactions on Geoscience and Remote Sensing*, 60, 1-15.
+> https://doi.org/10.1109/TGRS.2021.3107028
 
 ## Licence
 
