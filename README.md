@@ -88,7 +88,7 @@ station, named fields), `T` (table), `cfg`, and `Dataset_all` in the legacy
 ### Requirements
 
 MATLAB R2018a or later with the Statistics and Machine Learning, Mapping and
-Image Processing Toolboxes; [TopoToolbox 2](https://topotoolbox.wordpress.com/);
+Image Processing Toolboxes; [TopoToolbox 2](https://github.com/wschwanghart/topotoolbox);
 `p_poly_dist.m` (File Exchange). `fminsearchbnd.m` (File Exchange) is used by
 `variogramfit` when present; without it `fminsearch` is used. The core steps
 (`src/core`, `src/prep`, `src/merge`) also run in GNU Octave 8.
@@ -238,6 +238,15 @@ also cite:
 > satellite data merging: From averaging to SNR optimization. *IEEE
 > Transactions on Geoscience and Remote Sensing*, 60, 1-15.
 > https://doi.org/10.1109/TGRS.2021.3107028
+
+The TWI step uses TopoToolbox
+([GitHub](https://github.com/wschwanghart/topotoolbox)), which is not
+included in this repository; please also cite:
+
+> Schwanghart, W., & Scherler, D. (2014). Short Communication: TopoToolbox 2 -
+> MATLAB-based software for topographic analysis and modeling in Earth surface
+> sciences. *Earth Surface Dynamics*, 2(1), 1-7.
+> https://doi.org/10.5194/esurf-2-1-2014
 
 ## Licence
 
