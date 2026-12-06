@@ -241,7 +241,7 @@ also cite:
 
 The TWI step uses TopoToolbox
 ([GitHub](https://github.com/wschwanghart/topotoolbox)), which is not
-included in this repository; please also cite:
+included in this repository (GPL-3.0, installed separately); please also cite:
 
 > Schwanghart, W., & Scherler, D. (2014). Short Communication: TopoToolbox 2 -
 > MATLAB-based software for topographic analysis and modeling in Earth surface
