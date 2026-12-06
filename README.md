@@ -241,5 +241,5 @@ also cite:
 
 ## Licence
 
-Private research code. All rights reserved unless agreed otherwise.
+MIT License. See [LICENSE](LICENSE).
 Third-party files in `third_party/` keep their original licences.
