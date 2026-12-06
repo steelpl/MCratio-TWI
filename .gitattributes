@@ -1,0 +1,4 @@
+# keep the original files byte-identical (CRLF line endings)
+legacy/** -text
+*.m text eol=lf
+legacy/*.m -text

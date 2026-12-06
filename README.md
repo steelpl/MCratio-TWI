@@ -1,0 +1,215 @@
+# MCratio-TWI
+
+Refactored MATLAB code for the TWI-based extraction of the passive microwave
+MC ratio flood signal described in
+
+> Kim, S., & Sharma, A. (2019). The role of floodplain topography in deriving
+> basin discharge using passive microwave remote sensing. *Water Resources
+> Research*, 55(2), 1707-1716.
+
+The seven `extract_MC_ratio_*.m` scripts used for the paper and for later
+work (Hae Na Yoon's SRM inputs, the SNRopt merging test, the TC baseline) are
+consolidated into one configurable pipeline. Every refactored step was
+checked against the original code on synthetic data (bit-identical outputs,
+see [Verification](#verification)). The original files are kept unchanged in
+`legacy/`.
+
+## Method in one paragraph
+
+For each Hydrologic Reference Station (HRS), a 13 x 13 window of 0.09 deg GFDS
+MC ratio cells is centred on the gauge. The fine-scale Topographic Wetness
+Index (TWI = ln(a / tan beta), TopoToolbox, 500 m SRTM) is averaged to the
+0.09 deg cells. Cells are removed in four steps: (1) water bodies, three
+lines of waterside cells and high-CV cells over the whole domain;
+(2) low-TWI (mountainous) cells; (3) highly fluctuating (high-CV) cells
+within the window; (4) all cells outside the 3 x 3 centre when the centre
+TWI is significantly higher (one-sided t-test). Steps 1 to 3 use the
+median-based Otsu threshold of Xue and Titterington (2011). The extracted
+signal is the mean inverse MC ratio of the remaining cells.
+
+## Layout
+
+```
+run_extraction.m          entry point (edit the config and run)
+mct_setup.m               adds src/ and third_party/ to the path
+src/
+  mct_default_config.m    settings; variants reproduce each legacy script
+  mct_load_inputs.m       grids, DEM, catchments, MC ratio cube (load once)
+  mct_run_extraction.m    station loop (optional parfor), saving
+  mct_to_legacy_cell.m    results -> legacy Dataset_all cell layout
+  core/                   Steps 1-4, median-Otsu, k-means, correlation map,
+                          correlogram, baselines (Centre, 3NEI, Max), t-test
+  io/                     BoM HRS file reader, daily matching
+  prep/                   waterside mask, coastline, signal cube preparation
+  topo/                   TWI and catchment mask per window (TopoToolbox)
+  merge/                  SNRopt merging (NC variant), TC baseline
+  util/                   NaN-aware helpers, rescaling
+third_party/              variogramfit, mi, hist2 (File Exchange)
+tests/                    equivalence tests, Octave shims, legacy references
+legacy/                   original top-level scripts, unchanged
+docs/legacy_map.md        which legacy file maps to which new function
+```
+
+## Usage
+
+```matlab
+mct_setup();
+cfg = mct_default_config('wrr500');   % paper settings (500 m DEM, 2010-2014)
+cfg.dataDir = 'D:\MCratio_data';      % folder with the inputs listed below
+[results, T] = mct_run_extraction(cfg);
+```
+
+Variants: `'wrr250'`, `'wrr1km'` (DEM sensitivity), `'haena'`, `'haena467'`
+(2010-2019, no area filter, cube saved per station), `'snropt'` (SNRopt
+merging of the selected cells), `'tc'` (adds the triple-collocation
+baseline). To run several variants without reloading the multi-GB cube:
+
+```matlab
+D = mct_load_inputs(cfg);  cfg.inputs = D;
+r1 = mct_run_extraction(cfg);
+cfg.merge = 'snropt';  cfg.outFile = 'Extraction_Results_snropt.mat';
+r2 = mct_run_extraction(cfg);
+```
+
+Output (`cfg.outFile`): `results` (struct array, one element per retained
+station, named fields), `T` (table), `cfg`, and `Dataset_all` in the legacy
+29-column layout so that existing plotting scripts still work.
+
+### Input data (not in this repository)
+
+| File | Content |
+|---|---|
+| `Signal_GDACS_AVG_daily.mat` | rows x cols x days inverse MC ratio cube on the 0.09 deg grid; build with `mct_prepare_signal` from GFDS `signal_4days_avg_4days_yyyymmdd.tif` |
+| `MrVBF_AUS_009.tif` | 0.09 deg reference grid (MrVBF averaged from 3 arc-second; `legacy/prepare_IDX.m`) |
+| `DEM_AUS_500m_filled_WL.tif` | SRTM DEM, sinks filled with Wang and Liu (2006) in SAGA (`legacy/prepare_DEM_NEW.m`) |
+| `HRS_221_WGS84.shp` | HRS catchment polygons (field `Station_Nu`) |
+| `flowrate_data/<id>_daily_ts.csv` | BoM HRS daily discharge (`legacy/down_flowData.m`) |
+
+### Requirements
+
+MATLAB R2018a or later with the Statistics and Machine Learning, Mapping and
+Image Processing Toolboxes; [TopoToolbox 2](https://topotoolbox.wordpress.com/);
+`p_poly_dist.m` (File Exchange). `fminsearchbnd.m` (File Exchange) is used by
+`variogramfit` when present; without it `fminsearch` is used. The core steps
+(`src/core`, `src/prep`, `src/merge`) also run in GNU Octave 8.
+
+## What changed
+
+Numerical behaviour is unchanged unless stated. Main changes:
+
+* **One pipeline instead of seven scripts.** Differences between the scripts
+  (DEM file and no-data value, period, station set, area filter, merging,
+  saved fields) are configuration options.
+* **Vectorisation of the hot loops.**
+  * `coastline`: 8-neighbour test as array shifts; about 650x faster on a
+    390 x 500 grid (3.0 s to 0.005 s per call; called 3 times per run).
+  * Correlogram: one `distance` call and one `corr(X,'rows','pairwise')`
+    call per station instead of 14,196 scalar calls each; same pair order,
+    so bin means are identical.
+  * Discharge-signal correlation map: one `corr` call instead of 169.
+  * All `ind2sub` loops that rebuilt masks cell by cell replaced by logical
+    indexing; growing arrays removed.
+  * `SNRest`: inner loop vectorised (14x faster) while keeping the legacy
+    summation order (see Known issues).
+  * Daily discharge matching: `interp1` nearest instead of an
+    N_days x N_records search.
+* **Topography step** (`mct_local_twi`): the stream-order raster and its
+  coarse mask were computed for every station but never used and were
+  removed; three GeoTIFF write/read round trips per station removed; the
+  full 500 m DEM meshgrids (about 1.4 GB of RAM) replaced by coordinate
+  vectors; temporary files go to `tempname` (portable and safe with
+  `parfor`) instead of `temp_results_<ID>\` with `eval`-based deletion.
+* **Toolbox-free median-Otsu** (`mct_otsu_median_level`) replaces
+  `graythresh_median`, `otsuthresh_median`, `gmedian` and `gprctile`.
+* **Input handling**: each station file is read once (was four times);
+  `FUN_GenDateList` (missing from the folder) replaced by a datenum range;
+  `load` with `eval` replaced by field access; a check that the cube length
+  matches `cfg.period`.
+* **Optional**: station-level `parfor`; skipping the correlogram (diagnostic
+  only, the window is fixed at 13 x 13); `cfg.meanMode = 'omitnan'`.
+
+## Verification
+
+`tests/run_tests.m` (MATLAB or Octave) compares every refactored component
+with the original code on synthetic inputs. Run with Octave 8.4:
+
+| Test | Result |
+|---|---|
+| median-Otsu threshold vs `graythresh_median` | 45/45 identical |
+| median-Otsu mask vs `ind2sub` loop | 50/50 identical |
+| `coastline`, 2-D and 3-D | 40/40 identical |
+| waterside mask (3 lines + CV) vs script block | identical |
+| adaptive k-means vs `adaptcluster_kmeans` | 100/100 identical |
+| Steps 1-4 + extraction vs script block | 200/200 identical (Step 3 applied 199, Step 4 h = 1 in 68) |
+| correlogram bins vs pair loop | identical |
+| correlation map (Pearson, Spearman) vs loop | identical |
+| daily discharge matching vs loop | 31/31 identical |
+| HRS file parser vs legacy `textscan` code | identical |
+| `SNRest` vs triple loop | identical |
+| SNRopt pixel merging vs NC script block | 5/5 identical |
+| end-to-end driver on synthetic data | runs; legacy cell 29 / 30 columns |
+
+Not verified here: the TopoToolbox step (`mct_local_twi`) and the full run
+on the real data, because MATLAB, TopoToolbox and the input data were not
+available in the environment used for the refactoring. Before relying on
+the new code, run `run_extraction.m` once with the `wrr500` variant and
+compare `R_Ext` with the saved `Results_all_Pearson_2.mat` (if still available). One assumption
+in `mct_local_twi` should be checked in that comparison: the legacy code
+used `clipPoints` (not in the folder) to select fine cells inside each
+0.09 deg cell; the new code treats the cell boundary as inclusive.
+
+## Known issues found during the refactoring
+
+These are documented, not changed, so that the published results stay
+reproducible.
+
+1. **Step 4 differs from the paper text.** The paper restricts the
+   selection to the 3 x 3 neighbourhood when its mean TWI is "equal to or
+   larger than" that of the other cells; the code uses a one-sided
+   two-sample t-test at alpha = 0.05 (`cfg.alpha`).
+2. **Averaging with missing cells.** The extracted signal divides the
+   NaN-ignoring sum by the number of selected cells, not by the number of
+   valid cells on that day, so days with missing cells are biased low and
+   often removed by the 0.99 outlier cut. `cfg.meanMode = 'omitnan'` gives
+   the plain mean.
+3. **`Stn_TWI` is MrVBF.** The station value saved as `Stn_TWI` and the
+   `Rp`/`Rs` diagnostics use `MrVBF_AUS_009.tif`, not TWI. Worth checking
+   whether any TWI statement in the paper (e.g. correlation increasing with
+   station TWI) was computed from this field. Renamed `mrvbf` in the new
+   output.
+4. **Slope in geographic coordinates.** The DEM is processed in degrees; the
+   gradient is converted with the north-south km-per-degree factor only, so
+   east-west slopes are biased by cos(latitude) (up to about 30% at 45 deg S).
+   Constant unit factors in a/tan(beta) do not matter (Steps 2 and 4 are
+   invariant to an additive TWI offset), but this anisotropy changes the TWI
+   pattern. Projecting the DEM would remove it.
+5. **SNRest is sensitive to round-off.** The fixed-step sub-gradient
+   iteration oscillates rather than converges. In a synthetic test with five
+   strongly correlated cells, a 1e-14 relative change in the covariance
+   matrix changed `a` by 10% (median of 20 cases, maximum 16%) and the
+   merging weights by up to 300%. This also concerns the SNRopt code in
+   steelpl/SNR-opt-MR; a decaying step size or averaging the iterates would
+   stabilise it.
+6. **Legacy script bugs** (fixed or avoided in `src/`, untouched in
+   `legacy/`):
+   * `extract_MC_ratio_500m_HaeNa*.m` save `remainTWI = DS3`, which is stale
+     from the previous station (or undefined) when Step 3 is not applied.
+   * `extract_MC_ratio_250m.m` and `_1km.m` overwrite `SIG_CV_local` in
+     place, so the saved CV maps are masked (selection unaffected).
+   * `variogramfit.m`: `~exist('fminsearchbnd.m','file')==2` is always false,
+     so the documented fallback to `fminsearch` never happened; fixed in
+     `third_party/`.
+   * `grids_on_stream_network.m` crashes when the snapped station lies
+     outside every drainage basin (`STATS(0)`); now `errCode = -2`.
+   * `fine2coarseMask_stream` joined sorted stream points into one polyline
+     (spurious segments); moot because its output was unused.
+
+## Not included
+
+`Old_script/` and `Old_trials/` (about 100 superseded versions of the
+calibration and stream-network scripts) and the `Manuscript/` folder.
+
+## Licence
+
+Private research code. All rights reserved unless agreed otherwise.
+Third-party files in `third_party/` keep their original licences.

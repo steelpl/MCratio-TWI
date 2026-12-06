@@ -1,0 +1,11 @@
+*.asv
+*.mat
+*.tif
+*.tiff
+*.shp
+*.shx
+*.dbf
+*.prj
+temp_results_*/
+temp_dems_*/
+octave-workspace
