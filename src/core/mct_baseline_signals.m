@@ -27,7 +27,7 @@ Rb = R_all;
 Rb(basinMask == 0) = NaN;
 b.R_MaxStn = max(Rb(:));
 
-arclen = distance(LAT(:), LON(:), stnLat, stnLon);
+arclen = mct_distance(LAT(:), LON(:), stnLat, stnLon);
 [~, ord] = sort(arclen);               % stable, as sortrows(.,2)
 b.idx3NEI = ord(1:4);
 b.SIG_4 = S(b.idx3NEI, :).';           % time x 4 (input to TC baseline)

@@ -15,7 +15,7 @@ if nx == 0 || ny == 0
     return
 end
 
-if exist('ttest2', 'file') == 2 && nx + ny > 2
+if mct_toolbox('stats') && nx + ny > 2
     h = ttest2(x(:), y(:), 'Tail', 'right', 'Alpha', alpha);
     return
 end

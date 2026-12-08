@@ -11,6 +11,6 @@ function R = mct_correlation_map(Q, SIG, corrType)
 if nargin < 3, corrType = 'Pearson'; end
 [nr, nc, nT] = size(SIG);
 X = reshape(SIG, nr * nc, nT).';     % time x cells
-R = corr(Q(:), X, 'type', corrType, 'rows', 'pairwise');
+R = mct_corr(Q(:), X, corrType);
 R = reshape(R, nr, nc);
 end

@@ -40,7 +40,7 @@ try
     w = mct_snr_opt(N_est, a_est);
 
     SIG_New = x * w + muUW;
-    SIG_New = SIG_New .* sign(corr(SIG_New, SIG_UW, 'rows', 'pairwise'));
+    SIG_New = SIG_New .* sign(mct_corr(SIG_New, SIG_UW));
     info.w = w;
     info.nUsed = size(x, 2);
 catch

@@ -1,10 +1,10 @@
 function I = mct_rescale01(x)
-%MCT_RESCALE01 Linear rescaling to [0, 1], identical to MAT2GRAY(x).
-%   Uses MAT2GRAY when it is available (Image Processing Toolbox in MATLAB,
-%   image package in Octave) so that edge cases (e.g. constant input)
-%   follow the host implementation used by the legacy code.
+%MCT_RESCALE01 Linear rescaling to [0, 1], as MAT2GRAY(x).
+%   Calls MAT2GRAY when the Image Processing Toolbox is available
+%   (mct_toolbox('image')). The fallback reproduces MAT2GRAY, including
+%   its behaviour for constant input (values clipped to [0, 1]).
 
-if exist('mat2gray', 'file') == 2
+if mct_toolbox('image')
     I = mat2gray(x);
     return
 end
@@ -12,10 +12,10 @@ x = double(x);
 lo = min(x(:));
 hi = max(x(:));
 if hi == lo
-    I = x;  % behaves like a no-op scaling; clipped below
-    I(:) = min(max(I(:), 0), 1);
+    I = min(max(x, 0), 1);
 else
-    I = (x - lo) ./ (hi - lo);
+    k = 1 / (hi - lo);             % same arithmetic as MAT2GRAY: k*x - lo*k
+    I = k * x + (-lo * k);
     I = min(max(I, 0), 1);
 end
 end

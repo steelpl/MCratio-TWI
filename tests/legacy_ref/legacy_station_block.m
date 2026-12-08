@@ -9,7 +9,7 @@ DS0 = IDX1;
 L.TWI = TWI; L.DS0 = DS0;
 IDX1(waterSideMask_local ~=1) = NaN;
 DS1 = IDX1; L.DS1 = DS1;
-IDX2 = [(1:size(IDX1(:)))',IDX1(:)];
+IDX2 = [(1:size(IDX1(:),1))',IDX1(:)];
 IDX2(isnan(IDX2(:,2)),:) = [];
 if ~isempty(IDX2)
     I = mat2gray(IDX2(:,2));
@@ -39,7 +39,7 @@ if ~isempty(IDX2)
     if maxClass > 0
         tempSIG_CV_local = SIG_CV_local;
         tempSIG_CV_local(isnan(IDX1)) = NaN;
-        IDX2 = [(1:size(tempSIG_CV_local(:)))',tempSIG_CV_local(:)];
+        IDX2 = [(1:size(tempSIG_CV_local(:),1))',tempSIG_CV_local(:)];
         IDX2(isnan(IDX2(:,2)),:) = [];
         I = mat2gray(IDX2(:,2));
         level = graythresh_median(I); Otsu = imbinarize(I,level);

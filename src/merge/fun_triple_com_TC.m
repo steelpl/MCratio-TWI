@@ -50,9 +50,9 @@ if any(rho2_ETC<0) || any(abs(rho2_ETC)>1)% unreliable TC estimation % unreliabl
     w3 = nan;
     
 else   
-    R12 = corr(DS1, DS2,'rows','pairwise');
-    R13 = corr(DS1, DS3,'rows','pairwise');
-    R23 = corr(DS2, DS3,'rows','pairwise');
+    R12 = mct_corr(DS1, DS2);
+    R13 = mct_corr(DS1, DS3);
+    R23 = mct_corr(DS2, DS3);
     
     % determining signs of DS1, DS2 and DS3 according to the cases and the
     % sign of benchmark product
@@ -102,7 +102,7 @@ else
                 
     elseif w1>=0 && w3>=0 && w2<0
         w2 = 0;
-        R12 = corr(DS1, DS3,'rows','pairwise');
+        R12 = mct_corr(DS1, DS3);
         %         R1R1 = rho_ETC(1);
         %         R2R2 = rho_ETC(3);
         R1R1 = sign1*sqrt(rho2_ETC(1));
@@ -113,7 +113,7 @@ else
         
     elseif w1>=0 && w2>=0 && w3<0
         w3 = 0;
-        R12 = corr(DS1, DS2,'rows','pairwise');
+        R12 = mct_corr(DS1, DS2);
         %         R1R1 = rho_ETC(1);
         %         R2R2 = rho_ETC(2);
         R1R1 = sign1*sqrt(rho2_ETC(1));
@@ -124,7 +124,7 @@ else
         
     elseif w2>=0 && w3>=0 && w1<0
         w1 = 0;
-        R12 = corr(DS2, DS3,'rows','pairwise');
+        R12 = mct_corr(DS2, DS3);
         %         R1R1 = rho_ETC(2);
         %         R2R2 = rho_ETC(3);
         R1R1 = sign2*sqrt(rho2_ETC(2));

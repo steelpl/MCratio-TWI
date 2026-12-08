@@ -22,8 +22,11 @@ if isOctave
     addpath(fullfile(here, 'shims'));
 end
 warning('off', 'all');
-rand('seed', 1); randn('seed', 1); %#ok<RAND>
-if ~isOctave, rng(1); end
+if isOctave
+    rand('seed', 1); randn('seed', 1); %#ok<RAND>
+else
+    rng(1);
+end
 
 results = struct('name', {}, 'pass', {}, 'detail', {});
     function report(name, pass, detail)

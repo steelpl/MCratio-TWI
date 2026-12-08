@@ -62,7 +62,7 @@ stn = mct_read_hrs_station(file);
 [~, colD] = min(abs(stn.lon - D.lon_DEM));
 
 cs = D.cellSize;
-noCells = stn.area / deg2km(cs)^2;
+noCells = stn.area / mct_deg2km(cs)^2;
 mrvbf = D.GRID(row0, col0);
 elev = D.DEM(rowD, colD);
 
@@ -88,7 +88,7 @@ end
 qm = mct_match_daily(D.dates, stn.dn, stn.q);
 Q = qm(:, 2);
 Q1 = Q(~isnan(Q));
-Q(Q < prctile(Q1, cfg.qQuantile)) = NaN;
+Q(Q < mct_prctile(Q1, cfg.qQuantile)) = NaN;
 
 % local window (shrunk at the domain edge)
 [nR, nC] = size(D.GRID);
@@ -109,8 +109,8 @@ else
 end
 
 R_all = mct_correlation_map(Q, SIGl, cfg.corrType);
-Rp = corr(GRIDl(:), R_all(:), 'rows', 'pairwise');
-Rs = corr(GRIDl(:), R_all(:), 'type', 'Spearman', 'rows', 'pairwise');
+Rp = mct_corr(GRIDl(:), R_all(:), 'Pearson');
+Rs = mct_corr(GRIDl(:), R_all(:), 'Spearman');
 
 if cfg.computeTopography
     [basin, TWI, errCode] = mct_local_twi(LATl, LONl, D.lat_DEM, D.lon_DEM, D.DEM, ...
@@ -147,7 +147,7 @@ if sum(~isnan(Q) & ~isnan(b.SIG_Max)) < cfg.minObs || isempty(SIG_Ext)
 end
 
 ct = cfg.corrType;
-rc = @(s) corr(Q, s, 'type', ct, 'rows', 'pairwise');
+rc = @(s) mct_corr(Q, s, ct);
 
 r.no = k;            r.id = stn.id;        r.name = stn.name;
 r.lat = stn.lat;     r.lon = stn.lon;

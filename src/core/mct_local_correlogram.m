@@ -20,16 +20,16 @@ function [Range, Sill, VAL_bin] = mct_local_correlogram(LAT, LON, SIG, cellSize)
 n = numel(LAT);
 C = nchoosek(1:n, 2);
 
-d = distance(LAT(C(:,1)), LON(C(:,1)), LAT(C(:,2)), LON(C(:,2)));
-d = deg2km(d);
+d = mct_distance(LAT(C(:,1)), LON(C(:,1)), LAT(C(:,2)), LON(C(:,2)));
+d = mct_deg2km(d);
 d = d(:);
 
 nT = size(SIG, 3);
 X = reshape(SIG, n, nT).';
-Rm = corr(X, 'rows', 'pairwise');
+Rm = mct_corr(X);
 r = Rm(sub2ind([n n], C(:,1), C(:,2)));
 
-deltaDist = deg2km(cellSize);
+deltaDist = mct_deg2km(cellSize);
 edges = (0:deltaDist:max(d)).';
 nb = numel(edges) - 1;
 VAL_bin = NaN(nb, 2);

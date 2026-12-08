@@ -15,7 +15,7 @@ else
     waterSideMask = single(waterSideMask);
 end
 SIG_CV = nanstd(SIG, [],3)./nanmean(SIG, 3);
-IDX2 = [(1:size(SIG_CV(:)))',SIG_CV(:)];
+IDX2 = [(1:size(SIG_CV(:),1))',SIG_CV(:)];
 IDX2(isnan(IDX2(:,2)),:) = [];
 I = mat2gray(IDX2(:,2));
 level = graythresh_median(I); Otsu = imbinarize(I,level);
