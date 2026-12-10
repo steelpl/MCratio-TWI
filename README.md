@@ -2,6 +2,18 @@
 
 [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=steelpl/MCratio-TWI&file=examples/demo_synthetic.m)
 
+![Overview: TWI-based selection of MC ratio cells around a gauge](docs/overview.png)
+
+*How the method works, shown on the synthetic demo (`examples/demo_synthetic.m`,
+gauge 900001, placed two cells off the river). (a) Coarse TWI in the 13 x 13
+window around the gauge; (b) correlation of each cell's MC ratio with discharge.
+Outlined cells are those kept by Steps 1-4; hatched cells were masked as
+waterside or high-CV cells (here a noisy irrigated patch). (c) Discharge, the MC
+ratio at the gauge cell and the extracted signal, as 15-day running means of
+standardised daily series; R is computed from daily values on days with
+discharge at or above its median. Data from MATLAB R2025b; drawn with
+`docs/overview/make_overview.py`.*
+
 Refactored MATLAB code for the TWI-based extraction of the passive microwave
 MC ratio flood signal described in
 
@@ -52,6 +64,7 @@ third_party/              variogramfit, mi, hist2 (File Exchange)
 tests/                    equivalence tests, Octave shims, legacy references
 legacy/                   original top-level scripts, unchanged
 docs/legacy_map.md        which legacy file maps to which new function
+docs/overview.png         README figure (docs/overview/ has the scripts)
 ```
 
 ## Quick start
